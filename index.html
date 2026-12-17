@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>เลือกบิล</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap">
+<style>
+  :root { color-scheme: light; --bg: #eceff3; --card: #ffffff; --line: #d9dde3; --ink: #1f2937; --muted: #586172; --blue: #2563eb; --on: #eaf1ff; --bad: #a3231c; --bad-bg: #fbe5e3; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { background: var(--bg); color: var(--ink); font-family: 'Sarabun', 'IBM Plex Sans Thai', Tahoma, sans-serif; font-size: 17px; line-height: 1.5; -webkit-text-size-adjust: 100%; }
+  [hidden] { display: none !important; }
+  button, input, textarea { font: inherit; }
+  :focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+  .shell { max-width: 560px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; }
+  .demo { margin: 0; padding: 8px 16px; background: #fff4d6; color: #6b4a00; border-bottom: 1px solid #ecd28c; font-size: 0.88rem; text-align: center; }
+  main { flex: 1 0 auto; padding: 12px 12px 16px; }
+  .msg { margin: 32px 4px; padding: 24px 18px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; text-align: center; overflow-wrap: anywhere; text-wrap: balance; }
+  .head { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+  .head h1 { margin: 0; font-size: 1.25rem; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
+  .sum { margin: 4px 0 0; color: var(--muted); font-size: 0.95rem; }
+  .all { display: flex; align-items: center; gap: 12px; margin: 12px 0 8px; padding: 10px 16px; min-height: 52px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; font-weight: 600; cursor: pointer; }
+  .rows { list-style: none; margin: 0; padding: 0; background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .item + .item { border-top: 1px solid var(--line); }
+  .item.on { background: var(--on); }
+  .row { display: grid; grid-template-columns: 22px 26px minmax(0, 1fr) auto; align-items: center; column-gap: 10px; min-height: 62px; padding: 9px 16px; cursor: pointer; }
+  input[type=checkbox] { width: 22px; height: 22px; margin: 0; accent-color: var(--blue); cursor: pointer; }
+  .n { color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
+  .mid { display: flex; flex-direction: column; min-width: 0; }
+  .no { font-weight: 600; overflow-wrap: anywhere; }
+  .meta { color: var(--muted); font-size: 0.88rem; }
+  .amt { font-weight: 600; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .bar { position: -webkit-sticky; position: sticky; bottom: 0; background: var(--card); border-top: 1px solid var(--line); box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.07); padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); }
+  .note { margin: 0 0 10px; padding: 10px 12px; border-radius: 10px; background: #eef2f7; font-size: 0.92rem; white-space: pre-line; overflow-wrap: anywhere; }
+  .note.bad { background: var(--bad-bg); color: var(--bad); }
+  .fail { margin: 0 0 10px; padding: 10px 12px; border-radius: 10px; background: var(--bad-bg); color: var(--bad); font-size: 0.92rem; }
+  .fail-head { margin: 0 0 8px; overflow-wrap: anywhere; }
+  .fail-text { display: block; width: 100%; margin: 0 0 8px; padding: 8px 10px; border: 1px solid #e3b4ae; border-radius: 8px; background: #ffffff; color: var(--ink); font-size: 16px; line-height: 1.45; resize: none; -webkit-user-select: text; user-select: text; }
+  .copy { width: 100%; appearance: none; -webkit-appearance: none; min-height: 44px; padding: 8px 14px; border: 1px solid var(--blue); border-radius: 10px; background: #ffffff; color: var(--blue); font-weight: 700; cursor: pointer; }
+  .fail-hint { margin: 8px 0 0; overflow-wrap: anywhere; }
+  .bar-row { display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
+  .count { margin: 0; font-weight: 600; text-align: center; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  .go { width: 100%; appearance: none; -webkit-appearance: none; min-height: 50px; padding: 10px 18px; border: 1px solid var(--blue); border-radius: 10px; background: var(--blue); color: #ffffff; font-size: 1.05rem; font-weight: 700; cursor: pointer; }
+  .go:disabled { background: #c3c9d2; border-color: #c3c9d2; cursor: default; }
+</style>
+</head>
+<body>
+<div class="shell">
+  <p id="demo" class="demo" hidden>หน้าตัวอย่าง ข้อมูลสมมติ ไม่มีการส่งข้อความจริง</p>
+  <main>
+    <p id="msg" class="msg" role="status">กำลังโหลดรายการบิล…</p>
+    <section id="list" hidden>
+      <header class="head">
+        <h1 id="shop"></h1>
+        <p id="sum" class="sum"></p>
+      </header>
+      <label class="all"><input id="all" type="checkbox"><span>เลือกทั้งหมด</span></label>
+      <ul id="rows" class="rows"></ul>
+    </section>
+  </main>
+  <div id="bar" class="bar" hidden>
+    <p id="note" class="note" role="alert" hidden></p>
+    <div id="fail" class="fail" role="alert" hidden>
+      <p id="failhead" class="fail-head"></p>
+      <textarea id="failtext" class="fail-text" rows="3" readonly aria-labelledby="failhead"></textarea>
+      <button id="copy" class="copy" type="button">คัดลอกข้อความ</button>
+      <p id="failhint" class="fail-hint" hidden>คัดลอกอัตโนมัติไม่ได้ กรุณากดค้างที่ข้อความด้านบนแล้วเลือกคัดลอก</p>
+    </div>
+    <div class="bar-row">
+      <p id="count" class="count"></p>
+      <button id="go" class="go" type="button" disabled>ออกใบวางบิล</button>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  'use strict';
+
+  // ---- pick-core begin
+  // ฟังก์ชันล้วนของหน้าเลือกบิล (ชุดทดสอบ tools/test-liff-pick.js ดึงส่วนนี้ไปรันร่วมกับ LinePick.js)
+  // ข้อความที่ส่งเข้ากลุ่มต้องตรงรูปแบบที่บอทอ่าน (lpParseMessage_): ขอใบวางบิล <ชื่อร้าน> ลำดับ <ช่วงเลข | ทั้งหมด> (รหัส <ref>)
+  var PICK_ALL = 'ทั้งหมด';
+  // วิธีเลือกบิลโดยไม่ใช้หน้านี้ (ข้อความทั่วไป ไม่มีข้อมูลร้าน · รูปแบบเดียวกับคำถามทดสอบของตัวอ่านคำถาม "ออกใบวางบิล<ชื่อร้าน> ที่ 7-9")
+  var PICK_HOW = 'แท็กชื่อบอทในกลุ่มแล้วพิมพ์ชื่อร้านและเลขลำดับ เช่น "ออกใบวางบิล <ชื่อร้าน> ที่ 1-3"';
+  var PICK_OUTSIDE = 'กรุณาเปิดหน้านี้จากปุ่ม "เลือกบิล" ในกลุ่มไลน์ หรือ' + PICK_HOW;
+  var PICK_FAIL_HEAD = 'ส่งคำขอไม่สำเร็จ กรุณาคัดลอกข้อความด้านล่างไปส่งในกลุ่มไลน์เดิม';
+  var PICK_DROP = ['s', 't', 'l', 'liff.state'];   // ค่าของปุ่มที่ลบออกจากลิงก์ที่แสดงหลังเปิดหน้า
+  var PICK_DEPLOY_RE = /^[A-Za-z0-9_-]{20,120}$/;
+  var PICK_KEY_RE = /^[0-9a-fA-F]{64}$/;
+  var PICK_LIFF_RE = /^[0-9]{6,12}-[A-Za-z0-9]{6,12}$/;
+  var PICK_REF_RE = /^[0-9a-f]{6}$/;
+  var PICK_RANGES_RE = /^\d{1,3}(-\d{1,3})?(,\d{1,3}(-\d{1,3})?)*$/;
+  var PICK_DATA_BASE = 'https://script.google.com/macros/s/';
+  var PICK_MSG_MAX = 300;
+  var PICK_DEMO_EXPIRED = { ok: false, msg: 'การเลือกบิลนี้หมดอายุแล้ว กรุณาถามยอดหนี้ของร้านอีกครั้งเพื่อรับปุ่ม "เลือกบิล" ใหม่' };
+
+  function pickDecode(s) {
+    try { return decodeURIComponent(String(s).replace(/\+/g, ' ')); } catch (e) { return ''; }
+  }
+  // ?a=1&b=2 → { a: '1', b: '2' } · ชื่อซ้ำใช้ตัวแรก · ตัดส่วนหลัง #
+  function pickQuery(q) {
+    var out = Object.create(null);
+    var s = typeof q === 'string' ? q : '';
+    var h = s.indexOf('#');
+    if (h >= 0) s = s.slice(0, h);
+    if (s.charAt(0) === '?') s = s.slice(1);
+    s.split('&').forEach(function (part) {
+      if (!part) return;
+      var i = part.indexOf('=');
+      var k = pickDecode(i >= 0 ? part.slice(0, i) : part);
+      if (k && !(k in out)) out[k] = i >= 0 ? pickDecode(part.slice(i + 1)) : '';
+    });
+    return out;
+  }
+  // ค่าจากลิงก์ของปุ่ม https://liff.line.me/<LIFF ID>?s=<รหัส deployment>&t=<กุญแจ>&l=<LIFF ID>
+  //   เปิดครั้งแรก LINE ส่งพารามิเตอร์มาใน liff.state (เข้ารหัส อาจมี path นำหน้า) · หลัง liff.init เป็นพารามิเตอร์ตรง · ค่าตรงมาก่อน
+  function pickParams(search) {
+    var top = pickQuery(search);
+    var st = top['liff.state'] || '';
+    if (st && !/[?=]/.test(st) && /%3[fd]/i.test(st)) st = pickDecode(st);
+    var qi = st.indexOf('?');
+    var inner = pickQuery(qi >= 0 ? st.slice(qi) : (st.charAt(0) === '/' ? '' : st));
+    function get(k) { return String(top[k] || inner[k] || '').trim(); }
+    return { s: get('s'), t: get('t'), liffId: get('l') };
+  }
+  // query ของหน้าหลังตัดค่าของปุ่ม (s t l และ liff.state ที่พาค่าเหล่านี้มาตอนเปิดครั้งแรก) · พารามิเตอร์อื่นคงไว้ตามเดิม · ตัดส่วนหลัง # → '?…' | ''
+  function pickCleanSearch(search) {
+    var s = typeof search === 'string' ? search : '';
+    var h = s.indexOf('#');
+    if (h >= 0) s = s.slice(0, h);
+    if (s.charAt(0) === '?') s = s.slice(1);
+    var keep = s.split('&').filter(function (part) {
+      var i = part.indexOf('=');
+      return part !== '' && PICK_DROP.indexOf(pickDecode(i >= 0 ? part.slice(0, i) : part)) < 0;
+    });
+    return keep.length ? '?' + keep.join('&') : '';
+  }
+  function pickDeployOk(s) { return typeof s === 'string' && PICK_DEPLOY_RE.test(s); }
+  function pickKeyOk(t) { return typeof t === 'string' && PICK_KEY_RE.test(t); }
+  function pickLiffOk(id) { return typeof id === 'string' && PICK_LIFF_RE.test(id); }
+  function pickDataUrl(s, t) { return PICK_DATA_BASE + s + '/exec?app=pick&t=' + encodeURIComponent(t); }
+
+  // เลขลำดับที่ใช้ได้ (จำนวนเต็ม 1..total) เรียงน้อยไปมาก ไม่ซ้ำ
+  function pickNums(nums, total) {
+    var max = Math.floor(Number(total)), seen = {}, out = [];
+    (Array.isArray(nums) ? nums : []).forEach(function (x) {
+      var n = (typeof x === 'number' || typeof x === 'string') && String(x).trim() !== '' ? Number(x) : NaN;
+      if (n === Math.floor(n) && n >= 1 && n <= max && !seen[n]) { seen[n] = true; out.push(n); }
+    });
+    return out.sort(function (a, b) { return a - b; });
+  }
+  // ช่วงย่อ 1,3,5-7 (ไม่มีเลข = '')
+  function pickSpan(nums, total) {
+    var list = pickNums(nums, total), parts = [], i = 0;
+    while (i < list.length) {
+      var j = i;
+      while (j + 1 < list.length && list[j + 1] === list[j] + 1) j++;
+      parts.push(j > i ? list[i] + '-' + list[j] : String(list[i]));
+      i = j + 1;
+    }
+    return parts.join(',');
+  }
+  // เลือกครบทุกบิล = 'ทั้งหมด' · ไม่เช่นนั้นช่วงย่อ
+  function pickRanges(nums, total) {
+    var list = pickNums(nums, total);
+    if (!list.length) return '';
+    return list.length === Math.floor(Number(total)) ? PICK_ALL : pickSpan(list, total);
+  }
+  function pickShop(shop) { return String(shop == null ? '' : shop).replace(/\s+/g, ' ').trim(); }
+  // ข้อความเลือกบิล (รูปแบบตายตัว) · ค่าไม่ครบ/ผิดรูป = '' (ไม่ส่ง)
+  function pickMessage(shop, nums, total, ref) {
+    var name = pickShop(shop), r = typeof ref === 'string' ? ref : '', span = pickRanges(nums, total);
+    if (!name || !PICK_REF_RE.test(r) || !span) return '';
+    if (span !== PICK_ALL && !PICK_RANGES_RE.test(span)) return '';
+    return 'ขอใบวางบิล ' + name + ' ลำดับ ' + span + ' (รหัส ' + r + ')';
+  }
+  // ส่งไม่สำเร็จ: ข้อความเลือกบิลเดิมทุกตัวอักษร (บอทรับโดยไม่ต้องแท็ก ผูกกับรหัสและร้านของปุ่ม) ให้คัดลอกไปส่งในกลุ่มเดิม → { head, text }
+  //   สร้างข้อความไม่ได้ (เลขลำดับเกิน 999) → text '' และ head บอกวิธีพิมพ์ในกลุ่มแทน
+  function pickFallback(shop, nums, total, ref) {
+    var text = pickMessage(shop, nums, total, ref);
+    return text ? { head: PICK_FAIL_HEAD, text: text } : { head: 'ส่งคำขอไม่สำเร็จ กรุณา' + PICK_HOW, text: '' };
+  }
+  // 9,452.40 (แบบเดียวกับยอดในแชต)
+  function pickMoney(n) {
+    var v = Number(n);
+    if (n === null || !isFinite(v)) v = 0;
+    return (Math.round(v * 100) / 100).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  }
+  // ยอดรวมของบิลที่เลือก (คิดเป็นสตางค์ กันทศนิยมคลาด)
+  function pickTotal(rows, nums) {
+    var want = {}, cents = 0;
+    (Array.isArray(nums) ? nums : []).forEach(function (n) { want[n] = true; });
+    (Array.isArray(rows) ? rows : []).forEach(function (r) { if (r && want[r.n]) cents += Math.round(Number(r.amount) * 100) || 0; });
+    return cents / 100;
+  }
+  function pickStr(v) { return (typeof v === 'string' || typeof v === 'number') ? String(v).trim() : ''; }
+  // JSON สำเร็จจากระบบ (?app=pick) → { shop, ref, rows, total } · รูปแบบไม่ครบ = null
+  function pickData(j) {
+    if (!j || typeof j !== 'object' || j.ok !== true) return null;
+    var shop = pickShop(j.shop), ref = typeof j.ref === 'string' ? j.ref : '';
+    if (!shop || !PICK_REF_RE.test(ref) || !Array.isArray(j.rows) || !j.rows.length || typeof j.total !== 'number' || !isFinite(j.total)) return null;
+    var rows = [];
+    for (var i = 0; i < j.rows.length; i++) {
+      var r = j.rows[i];
+      if (!r || typeof r !== 'object' || r.n !== i + 1 || typeof r.amount !== 'number' || !isFinite(r.amount)) return null;
+      rows.push({ n: r.n, no: pickStr(r.no), brand: pickStr(r.brand), date: pickStr(r.date), amount: r.amount });
+    }
+    return { shop: shop, ref: ref, rows: rows, total: j.total };
+  }
+  // ข้อความของระบบเมื่อเปิดไม่ได้ ({ ok: false, msg }) · ไม่มี/ยาวผิดปกติ = ''
+  function pickFailText(j) {
+    var m = (j && typeof j === 'object' && j.ok === false && typeof j.msg === 'string') ? j.msg.trim() : '';
+    return m.length <= PICK_MSG_MAX ? m : '';
+  }
+  function pickSumText(count, total) { return 'บิลค้าง ' + count + ' ใบ · ยอดค้างรวม ' + pickMoney(total) + ' บาท'; }
+  function pickBarText(count, total) { return 'เลือก ' + count + ' บิล · ' + pickMoney(total) + ' บาท'; }
+  function pickMeta(r) { return [r.brand, r.date].filter(Boolean).join(' · '); }
+  // ---- pick-core end
+
+  var SDK_URL = 'https://static.line-scdn.net/liff/edge/2/sdk.js';
+  var LOAD_TIMEOUT_MS = 30000;
+  var TXT = {
+    loading: 'กำลังโหลดรายการบิล…',
+    outside: PICK_OUTSIDE,
+    error: 'ขณะนี้เปิดรายการบิลไม่ได้ กรุณาลองใหม่อีกครั้ง',
+    go: 'ออกใบวางบิล',
+    copy: 'คัดลอกข้อความ',
+    copied: 'คัดลอกแล้ว',
+    sending: 'กำลังส่ง…',
+    sent: 'ส่งคำขอออกใบวางบิลแล้ว',
+    demoSent: 'หน้าตัวอย่างไม่ส่งข้อความจริง ข้อความที่จะส่งเข้ากลุ่ม:\n'
+  };
+  // สถานะของหน้า (อยู่ในหน่วยความจำเท่านั้น ไม่เก็บลงเครื่อง)
+  var st = { data: null, sel: {}, boxes: [], items: [], busy: false, sent: false, settled: false, timer: 0, liff: null, demo: '' };
+
+  function el(id) { return document.getElementById(id); }
+  function make(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function clear(node) { while (node.firstChild) node.removeChild(node.firstChild); }
+  // ผลแรกของการเปิดหน้าเท่านั้นที่แสดง (กันข้อมูลที่มาช้าหลังแจ้งขัดข้อง)
+  function settle() {
+    if (st.settled) return false;
+    st.settled = true;
+    if (st.timer) { clearTimeout(st.timer); st.timer = 0; }
+    return true;
+  }
+  function notice(text) {
+    el('list').hidden = true;
+    el('bar').hidden = true;
+    var m = el('msg');
+    m.textContent = text;
+    m.hidden = false;
+  }
+  function showNote(text, bad) {
+    var n = el('note');
+    n.textContent = text;
+    n.className = bad ? 'note bad' : 'note';
+    n.hidden = false;
+  }
+  function hideNote() { el('note').hidden = true; el('fail').hidden = true; }
+  // ส่งไม่สำเร็จ (f = pickFallback): กล่องข้อความเลือกบิลสำหรับคัดลอก (อ่านอย่างเดียว เลือกข้อความได้) · ไม่มีข้อความ = แจ้งวิธีพิมพ์ในกลุ่ม
+  function showFail(f) {
+    hideNote();
+    if (!f.text) { showNote(f.head, true); return; }
+    el('failhead').textContent = f.head;
+    el('failtext').value = f.text;
+    el('copy').textContent = TXT.copy;
+    el('failhint').hidden = true;
+    el('fail').hidden = false;
+  }
+  // คัดลอกด้วยคลิปบอร์ดของเบราว์เซอร์ · ใช้ไม่ได้/ไม่อนุญาต = เลือกข้อความในกล่องให้ แล้วแนะนำให้กดค้างคัดลอกเอง
+  function copyFail() {
+    var box = el('failtext'), text = typeof box.value === 'string' ? box.value : '';
+    if (!text) return;
+    function manual() {
+      try { box.focus(); box.select(); } catch (e) { }
+      el('failhint').hidden = false;
+    }
+    var nav = window.navigator, cb = nav && nav.clipboard;
+    if (!cb || typeof cb.writeText !== 'function') { manual(); return; }
+    var p;
+    try { p = Promise.resolve(cb.writeText(text)); } catch (e) { p = Promise.reject(e); }
+    p.then(function () { el('copy').textContent = TXT.copied; el('failhint').hidden = true; }, manual);
+  }
+
+  function render(d) {
+    st.data = d; st.sel = {}; st.boxes = []; st.items = [];
+    el('shop').textContent = d.shop;
+    el('sum').textContent = pickSumText(d.rows.length, d.total);
+    var ul = el('rows');
+    clear(ul);
+    d.rows.forEach(function (r) {
+      var li = make('li', 'item');
+      var row = make('label', 'row');
+      var box = make('input');
+      box.type = 'checkbox';
+      box.addEventListener('change', function () { st.sel[r.n] = !!box.checked; hideNote(); update(); });
+      row.appendChild(box);
+      row.appendChild(make('span', 'n', String(r.n)));
+      var mid = make('span', 'mid');
+      mid.appendChild(make('span', 'no', r.no || '-'));
+      var meta = pickMeta(r);
+      if (meta) mid.appendChild(make('span', 'meta', meta));
+      row.appendChild(mid);
+      row.appendChild(make('span', 'amt', pickMoney(r.amount)));
+      li.appendChild(row);
+      ul.appendChild(li);
+      st.boxes.push(box);
+      st.items.push(li);
+    });
+    el('msg').hidden = true;
+    el('list').hidden = false;
+    el('bar').hidden = false;
+    update();
+  }
+  function selected() {
+    if (!st.data) return [];
+    return st.data.rows.filter(function (r) { return st.sel[r.n]; }).map(function (r) { return r.n; });
+  }
+  function update() {
+    if (!st.data) return;
+    var nums = selected(), total = st.data.rows.length;
+    st.items.forEach(function (li, i) { li.className = st.sel[i + 1] ? 'item on' : 'item'; });
+    var all = el('all');
+    all.checked = nums.length === total;
+    all.indeterminate = nums.length > 0 && nums.length < total;
+    el('count').textContent = pickBarText(nums.length, pickTotal(st.data.rows, nums));
+    el('go').disabled = st.busy || st.sent || !nums.length;
+  }
+  function toggleAll() {
+    if (!st.data || st.busy || st.sent) return;
+    var on = selected().length !== st.data.rows.length;
+    st.data.rows.forEach(function (r, i) { st.sel[r.n] = on; st.boxes[i].checked = on; });
+    hideNote();
+    update();
+  }
+  function send() {
+    if (!st.data || st.busy || st.sent) return;
+    var nums = selected(), total = st.data.rows.length;
+    if (!nums.length) return;
+    var text = pickMessage(st.data.shop, nums, total, st.data.ref);
+    var fail = pickFallback(st.data.shop, nums, total, st.data.ref);
+    hideNote();
+    if (!text || st.demo === 'sendfail') { showFail(fail); return; }
+    if (st.demo) { showNote(TXT.demoSent + text, false); return; }
+    st.busy = true;
+    el('go').textContent = TXT.sending;
+    update();
+    var p;
+    try { p = Promise.resolve(st.liff.sendMessages([{ type: 'text', text: text }])); } catch (e) { p = Promise.reject(e); }
+    p.then(function () {
+      st.busy = false;
+      st.sent = true;
+      notice(TXT.sent);
+      try { st.liff.closeWindow(); } catch (e) { }
+    }, function () {
+      st.busy = false;
+      el('go').textContent = TXT.go;
+      update();
+      showFail(fail);
+    });
+  }
+
+  // ข้อมูลของหน้า: GET ธรรมดา (ไม่มี header ไม่ส่งคุกกี้) · ผิดพลาดทุกแบบ = ข้อความภาษาไทย ไม่แสดงข้อความดิบ
+  function load(s, t) {
+    fetch(pickDataUrl(s, t)).then(function (res) { return res.text(); }).then(function (body) {
+      var j = null;
+      try { j = JSON.parse(body); } catch (e) { j = null; }
+      var d = pickData(j), fail = pickFailText(j);
+      if (!settle()) return;
+      if (d) render(d); else notice(fail || TXT.error);
+    }, function () {
+      if (settle()) notice(TXT.error);
+    });
+  }
+  function loadSdk() {
+    return new Promise(function (resolve, reject) {
+      var s = document.createElement('script');
+      s.src = SDK_URL;
+      s.async = true;
+      s.onload = function () {
+        var l = window.liff;
+        if (l && typeof l.init === 'function') resolve(l); else reject(new Error('sdk'));
+      };
+      s.onerror = function () { reject(new Error('sdk')); };
+      document.head.appendChild(s);
+    });
+  }
+  function outside() { if (settle()) notice(TXT.outside); }
+  // ลบค่าของปุ่มออกจากลิงก์ที่แสดง (ปุ่มแชร์ของหน้า LIFF และ Referer จึงไม่พากุญแจไปด้วย) · ค่าที่ใช้อ่านไว้แล้วตอนเปิดหน้า
+  //   เรียกหลัง liff.init จบแล้วเท่านั้น (ไม่รบกวนการพาไปหน้าปลายทางของ LIFF) หรือเมื่อไม่ได้เรียก liff.init · history ใช้ไม่ได้ = ข้าม หน้าทำงานต่อ
+  function scrub() {
+    try {
+      var clean = pickCleanSearch(location.search);
+      if (clean === location.search) return;
+      window.history.replaceState(window.history.state, '', location.pathname + clean + location.hash);
+    } catch (e) { }
+  }
+
+  // โหมดตัวอย่าง (?demo=1): ข้อมูลสมมติ ไม่เรียก LIFF ไม่เรียกเครือข่าย · case= outside | expired | error | loading | sendfail | many
+  function demoJson(count) {
+    var brands = ['GLICO', 'BBM-SWR', 'F&N'], rows = [], cents = 0;
+    for (var i = 0; i < count; i++) {
+      var day = 1 + (i * 3) % 28, month = 10 + Math.floor(i / 10) % 3;
+      var amount = Math.round((420 + (i * 977) % 8800 + (i % 4) * 0.25) * 100) / 100;
+      cents += Math.round(amount * 100);
+      rows.push({ n: i + 1, no: 'IV-' + String(1001 + i), brand: brands[i % 3], date: i === 2 ? '' : (day < 10 ? '0' : '') + day + '/' + month + '/69', amount: amount });
+    }
+    return { ok: true, shop: 'ร้านตัวอย่างการค้า', ref: 'a1b2c3', rows: rows, total: cents / 100 };
+  }
+  function demo(kind) {
+    st.demo = kind || 'on';
+    st.settled = true;
+    el('demo').hidden = false;
+    if (kind === 'loading') return;
+    if (kind === 'outside') return notice(TXT.outside);
+    if (kind === 'error') return notice(TXT.error);
+    if (kind === 'expired') return notice(pickFailText(PICK_DEMO_EXPIRED));
+    render(pickData(demoJson(kind === 'many' ? 60 : 12)));
+  }
+
+  function boot() {
+    el('go').addEventListener('click', send);
+    el('all').addEventListener('change', toggleAll);
+    el('copy').addEventListener('click', copyFail);
+    var q = pickQuery(location.search);
+    if (q.demo === '1') { demo(q['case'] || ''); return; }
+    var p = pickParams(location.search);
+    if (!pickLiffOk(p.liffId) || !pickDeployOk(p.s) || !pickKeyOk(p.t)) { scrub(); outside(); return; }
+    st.timer = setTimeout(function () { if (settle()) notice(TXT.error); }, LOAD_TIMEOUT_MS);
+    loadSdk().then(function (liff) {
+      st.liff = liff;
+      return liff.init({ liffId: p.liffId });
+    }).then(function () {
+      scrub();
+      try { return st.liff.isInClient() === true; } catch (e) { return false; }
+    }, function () {
+      scrub();                                             // โหลด SDK ไม่ได้ / liff.init ล้มเหลว (ไม่มีการพาไปหน้าอื่นของ LIFF แล้ว)
+      return false;
+    }).then(function (inLine) {
+      if (!inLine) { outside(); return; }
+      if (!st.settled) load(p.s, p.t);
+    });
+  }
+  boot();
+})();
+</script>
+</body>
+</html>
